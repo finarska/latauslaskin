@@ -274,7 +274,7 @@ footer a { color: inherit; }
       <h2>Sähköauto</h2>
       <div class="kentta">
         <label for="kulutus">Kulutus, kWh/100 km</label>
-        <div class="yksikko"><input type="number" id="kulutus" min="1" max="100" step="any" value="19" inputmode="decimal"><span>kWh</span></div>
+        <div class="yksikko"><input type="number" id="kulutus" min="1" max="100" step="any" value="20" inputmode="decimal"><span>kWh</span></div>
         <p class="ohje">Käytä auton mittarin lukemaa. Lataushäviö lisätään laskennassa.</p>
       </div>
       <fieldset>
@@ -286,6 +286,7 @@ footer a { color: inherit; }
         <div id="omaKentta" class="yksikko" style="margin-top:.5rem" hidden>
           <input type="number" id="omaHinta" aria-label="Oma pörssisähkön hinta, snt/kWh, sisältää arvonlisäveron" step="any" value="7" inputmode="decimal"><span>snt/kWh</span>
         </div>
+        <p class="ohje" id="omaOhje" hidden></p>
       </fieldset>
       <h2>Polttomoottoriauto</h2>
       <fieldset>
@@ -296,7 +297,7 @@ footer a { color: inherit; }
         </div>
       </fieldset>
       <div class="ruudukko kentta" data-polttoaine="bensiini">
-        <div><label for="bensiiniKulutus">Kulutus, l/100 km</label><div class="yksikko"><input type="number" id="bensiiniKulutus" min="0" max="50" step="any" value="7" inputmode="decimal"><span>l</span></div></div>
+        <div><label for="bensiiniKulutus">Kulutus, l/100 km</label><div class="yksikko"><input type="number" id="bensiiniKulutus" min="0" max="50" step="any" value="6" inputmode="decimal"><span>l</span></div></div>
         <div><label for="bensiiniHinta">Hinta, €/l</label><div class="yksikko"><input type="number" id="bensiiniHinta" min="0" max="10" step="any" value="1.93" inputmode="decimal"><span>€</span></div></div>
       </div>
       <div class="ruudukko kentta" data-polttoaine="diesel" hidden>
@@ -508,7 +509,7 @@ const valinta = nimi => document.querySelector(`input[name=${nimi}]:checked`).va
 const tapa = () => valinta("tapa");
 
 function tallenna() {
-  const a = { takarajaKello };
+  const a = { versio: 3, takarajaKello };
   for (const v of VALINNAT) a[v] = valinta(v);
   for (const k of KENTAT) a[k] = $(k).value;
   muisti.kirjoita(MUISTI, a);
@@ -516,6 +517,10 @@ function tallenna() {
 function palauta() {
   const a = muisti.lue(MUISTI);
   if (!a) return;
+  if (!a.versio) {   // aiemmat oletukset vaihtuvat uusiin, itse muutetut arvot säilyvät
+    if (a.kulutus === "19") delete a.kulutus;
+    if (a.bensiiniKulutus === "7") delete a.bensiiniKulutus;
+  }
   for (const k of KENTAT) if (a[k] != null) $(k).value = a[k];
   for (const v of VALINNAT) {
     const nappi = [...document.querySelectorAll(`input[name=${v}]`)].find(n => n.value === a[v]);
@@ -686,6 +691,8 @@ function paivitaVuosi(kiinteat) {
   const pa = valinta("polttoaine"), oma = valinta("sahkohinta") === "oma";
   for (const e of document.querySelectorAll("[data-polttoaine]")) e.hidden = e.dataset.polttoaine !== pa;
   $("omaKentta").hidden = !oma;
+  $("omaOhje").hidden = !oma || !kuukaudet.length;
+  if (kuukaudet.length) $("omaOhje").textContent = `Sisältää alv:n, ei siirtoa eikä marginaalia. Vertailuksi: 12 viime kuukauden yöhintojen (klo 22–7) keskiarvo on ${luku(summa(kuukaudet, k => k.yo) / kuukaudet.length, 2)} snt/kWh.`;
   $("vKuukaudet").hidden = !kuukaudet.length;
   if (!oma && !kuukaudet.length) {
     $("vVastaus").textContent = kkVirhe ? "Toteutuneita hintoja ei saatu haettua" : "Haetaan toteutuneita hintoja…";
@@ -697,9 +704,9 @@ function paivitaVuosi(kiinteat) {
   const km = numero("ajot", 14000, 0, 200000);
   const omaHinta = numero("omaHinta", 7, -50, 300);
   const t = vuosikulut({
-    km, kulutus: numero("kulutus", 19, 1, 100), hyoty: 1 - numero("havio", 10, 0, 50) / 100, kiinteat,
+    km, kulutus: numero("kulutus", 20, 1, 100), hyoty: 1 - numero("havio", 10, 0, 50) / 100, kiinteat,
     yohinnat: oma ? Array(12).fill(omaHinta) : kuukaudet.map(k => k.yo),
-    litrat: numero(pa + "Kulutus", 7, 0, 50), litrahinta: numero(pa + "Hinta", 2, 0, 10)
+    litrat: numero(pa + "Kulutus", 6, 0, 50), litrahinta: numero(pa + "Hinta", 2, 0, 10)
   });
   const ero = t.poltto - t.sahko, auto = pa === "diesel" ? "Dieselauto" : "Bensiiniauto";
   $("vVastaus").textContent = Math.abs(ero) < .5 ? "Kulut ovat yhtä suuret"
