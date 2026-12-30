@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/hinnat",
+      "destination": "https://api.porssisahko.net/v2/latest-prices.json"
+    },
+    {
+      "source": "/hinnat-vara",
+      "destination": "https://api.spot-hinta.fi/TodayAndDayForward"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(hinnat|hinnat-vara)",
+      "headers": [{ "key": "CDN-Cache-Control", "value": "max-age=300" }]
+    }
+  ]
+}
