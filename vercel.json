@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
   "rewrites": [
+    {
+      "source": "/latauslaskin",
+      "destination": "/index.html"
+    },
     {
       "source": "/hinnat",
       "destination": "https://api.porssisahko.net/v2/latest-prices.json"
@@ -13,7 +18,12 @@
   "headers": [
     {
       "source": "/(hinnat|hinnat-vara)",
-      "headers": [{ "key": "CDN-Cache-Control", "value": "max-age=300" }]
+      "headers": [
+        {
+          "key": "CDN-Cache-Control",
+          "value": "max-age=300"
+        }
+      ]
     }
   ]
 }
