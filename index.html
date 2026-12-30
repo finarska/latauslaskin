@@ -5,35 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latauslaskin: sähköauton halvimmat lataustunnit</title>
 <meta name="description" content="Etsii sähköauton lataukseen halvimmat tiedossa olevat pörssisähkön tunnit.">
-<meta name="theme-color" content="#F3F6F4">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23DCEBE5'/%3E%3Cpath d='M7 8h4v16H7zM21 11h4v13h-4z' fill='%23AFC6C0'/%3E%3Cpath d='M14 18h4v6h-4z' fill='%234F9C83'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#12171A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2317443F'/%3E%3Cpath d='M7 8h4v16H7zM21 11h4v13h-4z' fill='%23559A8F'/%3E%3Cpath d='M14 18h4v6h-4z' fill='%23F3D36B'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* Aina tumma, sama väritys kuin eraste.fi:n etusivulla ja rakennelaskimessa. */
 :root {
-  color-scheme: light dark;
-  --tausta: #F3F6F4; --pinta: #FFFFFF; --kentta: #F0F4F2; --muste: #26403C; --himmea: #58706B;
-  --viiva: #DFE8E4; --reuna: #8BA39D; --korostus: #A9D8C2; --korostusTeksti: #1D3B34; --haalea: #DDF0E7;
-  --kohdistus: #3F8670;
-  /* Tulospaneelin värit, h = vihertävä pastellipaneeli */
-  --h-tausta: #DCEBE5; --h-muste: #26403C; --h-himmea: #4B655F; --h-viiva: #C6DAD2;
-  --h-pylvas: #AFC6C0; --h-lataus: #4F9C83; --h-kaista: #C9E3D8; --h-jakso: #24604D;
-  --h-lataus2: #92C4B2; --h-pylvas2: #C8D8D3; --polttoaine: #D9A98C;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --tausta: #18211F; --pinta: #212C2A; --kentta: #2B3836; --muste: #E4EDEA; --himmea: #A7BAB5;
-    --viiva: #34433F; --reuna: #6E8680; --korostus: #9CCFB9; --korostusTeksti: #17302A; --haalea: #45635A;
-    --kohdistus: #9CCFB9;
-    --h-tausta: #26352F; --h-muste: #E4EDEA; --h-himmea: #AABFB8; --h-viiva: #3A4D46;
-    --h-pylvas: #60776F; --h-lataus: #9CCFB9; --h-kaista: #344A42; --h-jakso: #B5DECB;
-    --h-lataus2: #638F7E; --h-pylvas2: #485A54; --polttoaine: #C99A7F;
-  }
+  color-scheme: dark;
+  --tausta: #12171A; --pinta: #1D2529; --kentta: #2A353B; --muste: #EEF3F4; --himmea: #B3C0C5;
+  --viiva: #38454C; --reuna: #7C8D95; --korostus: #F3D36B; --korostusTeksti: #2A2208; --haalea: #665B33;
+  --kohdistus: #F3D36B;
+  /* Tulospaneelin värit, h = tummanvihreä paneeli */
+  --h-tausta: #17443F; --h-muste: #EEF3F4; --h-himmea: #B9D0CB; --h-viiva: #2C5F58;
+  --h-pylvas: #559A8F; --h-lataus: #F3D36B; --h-kaista: #22564F; --h-jakso: #F3D36B;
+  --h-lataus2: #A3924F; --h-pylvas2: #37736A; --polttoaine: #E88D58;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--tausta); color: var(--muste); font: 400 1rem/1.5 Onest, "Segoe UI", system-ui, sans-serif; }
+body { margin: 0; background: var(--tausta); color: var(--muste); font: 400 1rem/1.5 "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
 .sivu { max-width: 80rem; margin: 0 auto; padding: 1rem clamp(.75rem, 2.5vw, 2rem) 2rem; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .25rem .25rem 1rem; }
 .nimi { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.0625rem; }
@@ -140,7 +131,7 @@ input[type=number], select {
 input[type=number]::-webkit-inner-spin-button { appearance: none; -webkit-appearance: none; margin: 0; }
 select {
   appearance: none; -webkit-appearance: none; padding-right: 2.5rem; cursor: pointer;
-  background: var(--kentta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%237F9896' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") right 1rem center no-repeat;
+  background: var(--kentta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23B3C0C5' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") right 1rem center no-repeat;
 }
 input[type=number]:hover, select:hover { border-color: var(--reuna); }
 :is(input[type=number], select, summary, button, a):focus-visible { outline: 3px solid var(--kohdistus); outline-offset: 2px; }
@@ -185,7 +176,7 @@ footer a { color: inherit; }
 <div class="sivu">
 <header>
   <span class="nimi">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#DCEBE5"/><path d="M7 8h4v16H7zM21 11h4v13h-4z" fill="#AFC6C0"/><path d="M14 18h4v6h-4z" fill="#4F9C83"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#17443F"/><path d="M7 8h4v16H7zM21 11h4v13h-4z" fill="#559A8F"/><path d="M14 18h4v6h-4z" fill="#F3D36B"/></svg>
     Latauslaskin
   </span>
   <nav aria-label="Näkymät">
