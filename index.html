@@ -89,6 +89,18 @@ h3 { font-size: 1.0625rem; font-weight: 600; margin: 2.25rem 0 0; }
 .kuvateksti { color: var(--h-himmea); font-size: .875rem; margin: .5rem 0 0; }
 .merkki { display: inline-block; width: .7em; height: .7em; border-radius: 3px; margin-right: .4em; }
 
+/* Lähetys laturille */
+#laturi { margin: 2rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid var(--h-viiva); }
+#laturi label { color: var(--h-himmea); }
+.laturiRivi { display: flex; flex-wrap: wrap; gap: .75rem; }
+.laturiRivi input { flex: 1 1 11rem; max-width: 18rem; min-width: 0; height: 2.75rem; font: inherit; color: inherit; background: var(--h-kaista); border: 1px solid transparent; border-radius: .75rem; padding: 0 .9rem; }
+.laturiRivi input:focus-visible { outline: 3px solid var(--kohdistus); outline-offset: 2px; }
+#laheta { background: var(--korostus); color: var(--korostusTeksti); }
+#laturi .hillitty { background: var(--h-kaista); color: var(--h-muste); }
+#laturi button:disabled { opacity: .55; cursor: default; }
+#laturiTila { margin: .9rem 0 0; max-width: 62ch; }
+#laturiTila:empty { display: none; }
+
 /* Asetukset */
 #lomake, .kortti { background: var(--pinta); border-radius: 1.5rem; padding: 1.5rem; }
 h2 { font-size: 1.125rem; font-weight: 600; line-height: 1.3; margin: 0 0 1rem; }
@@ -197,6 +209,17 @@ footer a { color: inherit; }
     <div id="kaavio" class="kaavio" hidden></div>
     <p class="selitteet" id="selitteet"></p>
     <p id="kuvateksti" class="kuvateksti" hidden></p>
+    <form id="laturi" hidden>
+      <label for="laturiKoodi">Lähetyskoodi</label>
+      <div class="laturiRivi">
+        <input type="password" id="laturiKoodi" autocomplete="current-password" required>
+        <button type="submit" id="laheta">Lähetä laturille</button>
+        <button type="button" class="hillitty" id="poistaLaturilta">Poista laturilta</button>
+        <button type="button" class="hillitty" id="testaaLaturi">Testaa yhteys</button>
+      </div>
+      <p id="laturiTila" role="status"></p>
+      <p class="kuvateksti">Uusi lähetys korvaa laskurin edellisen aikataulun. Wallbox toistaa aikataulun viikoittain, kunnes lähetät uuden tai poistat sen.</p>
+    </form>
   </section>
 
   <section class="paneeli" data-nakyma="vuosi" hidden>
@@ -639,6 +662,7 @@ function paivita() {
   piirros = { pylvaat: tapa() === "tunnit" ? tunnit : kaikki, jaksot, takaraja, nyt };
   $("kaavio").hidden = $("kuvateksti").hidden = false;
   piirra();
+  paivitaLaturi();
   const kiinteita = maksut + siirrot[0] + siirrot[1] > 0;
   const chip = (v, t) => `<span><span class="merkki" style="background:var(${v})"></span>${t}</span>`;
   $("selitteet").innerHTML = chip("--h-lataus", "Energia") + (kiinteita ? chip("--h-lataus2", "Siirto, verot ja marginaali") : "") + chip("--h-pylvas", "Muut tunnit");
@@ -853,8 +877,46 @@ function piirra() {
   });
 }
 
+/* ---------- Lähetys Wallbox-laturille (api/laturi.mjs) ---------- */
+let laturiKaytossa = false;
+function paivitaLaturi() {
+  $("laturi").hidden = !laturiKaytossa || !hinnat.length;
+  $("laheta").disabled = !piirros?.jaksot.length;
+}
+async function laturille(toiminto) {
+  const napit = $("laturi").querySelectorAll("button"), koodi = $("laturiKoodi").value;
+  if (!$("laturi").reportValidity()) return;
+  const jaksot = toiminto === "laheta" ? piirros.jaksot.map(j => ({ alku: j.alku, loppu: j.loppu })) : undefined;
+  const ajat = (jaksot || []).map(j => `${paivanNimi(j.alku, Date.now())} klo ${jaksonAika(j, Date.now())}`);
+  napit.forEach(n => { n.disabled = true; });
+  $("laturiTila").textContent = { laheta: "Lähetetään laturille…", poista: "Poistetaan laturilta…", tila: "Haetaan laturin tietoja…" }[toiminto];
+  try {
+    const v = await fetch("/api/laturi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ koodi, toiminto, jaksot }), signal: AbortSignal.timeout(60000) });
+    const t = await v.json().catch(() => ({}));
+    if (v.status === 401) muisti.kirjoita("latauslaskin-koodi", null);
+    if (!v.ok) throw new Error(t.virhe || "Lähetys ei onnistunut. Yritä hetken päästä uudelleen.");
+    muisti.kirjoita("latauslaskin-koodi", koodi);
+    $("laturiTila").textContent = sido([
+      { laheta: `Aikataulu on tallennettu (${t.laturi}): ${luettele(ajat)}.`, poista: `Laskurin aikataulu on poistettu (${t.laturi}).`,
+        tila: `Yhteys toimii (${t.laturi}). ${t.omia ? "Laturilla on laskurin lähettämä aikataulu." : "Laturilla ei ole laskurin lähettämää aikataulua."}` }[toiminto],
+      ...t.huomiot].join(" "));
+  } catch (e) {
+    $("laturiTila").textContent = e.name === "TimeoutError" || e instanceof TypeError
+      ? "Yhteys katkesi, eikä lähetyksen onnistumisesta ole varmuutta. Tarkista ajastukset Wallbox-sovelluksesta." : e.message;
+  }
+  napit.forEach(n => { n.disabled = false; });
+  paivitaLaturi();
+}
+async function haeLaturi() {
+  try { laturiKaytossa = (await (await fetch("/api/laturi", { signal: AbortSignal.timeout(10000) })).json()).kaytossa === true; }
+  catch { laturiKaytossa = false; }
+  $("laturiKoodi").value = muisti.lue("latauslaskin-koodi") || "";
+  paivitaLaturi();
+}
+
 function naytaVirhe() {
   hinnat = []; piirros = null;
+  paivitaLaturi();
   $("vastaus").textContent = "Hintoja ei saatu haettua";
   $("selite").textContent = "Hintapalvelut eivät vastanneet. Tarkista verkkoyhteys ja yritä hetken päästä uudelleen.";
   $("hintaNyt").textContent = "";
@@ -911,8 +973,12 @@ $("uudelleen").addEventListener("click", haeHinnat);
 new ResizeObserver(() => piirra()).observe($("kaavio"));
 new ResizeObserver(() => piirraKuukaudet()).observe($("vKaavio"));
 window.addEventListener("hashchange", () => { naytaNakyma(); paivita(); scrollTo(0, 0); });
+$("laturi").addEventListener("submit", e => { e.preventDefault(); laturille("laheta"); });
+$("poistaLaturilta").addEventListener("click", () => laturille("poista"));
+$("testaaLaturi").addEventListener("click", () => laturille("tila"));
 haeKuukaudet();
 haeHinnat();
+haeLaturi();
 setInterval(paivita, 60e3);
 setInterval(haeHinnat, 15 * 60e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) haeHinnat(); });
