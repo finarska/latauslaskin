@@ -19,6 +19,7 @@
   /* Tulospaneelin värit, h = vihertävä pastellipaneeli */
   --h-tausta: #DCEBE5; --h-muste: #26403C; --h-himmea: #4B655F; --h-viiva: #C6DAD2;
   --h-pylvas: #AFC6C0; --h-lataus: #4F9C83; --h-kaista: #C9E3D8; --h-jakso: #24604D;
+  --h-lataus2: #92C4B2; --h-pylvas2: #C8D8D3; --polttoaine: #D9A98C;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -27,6 +28,7 @@
     --kohdistus: #9CCFB9;
     --h-tausta: #26352F; --h-muste: #E4EDEA; --h-himmea: #AABFB8; --h-viiva: #3A4D46;
     --h-pylvas: #60776F; --h-lataus: #9CCFB9; --h-kaista: #344A42; --h-jakso: #B5DECB;
+    --h-lataus2: #638F7E; --h-pylvas2: #485A54; --polttoaine: #C99A7F;
   }
 }
 * { box-sizing: border-box; }
@@ -38,40 +40,66 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .nimi svg { width: 1.875rem; height: 1.875rem; }
 #hintaNyt { color: var(--himmea); font-variant-numeric: tabular-nums; }
 
+nav { display: flex; gap: .25rem; background: var(--pinta); padding: .25rem; border-radius: .85rem; }
+nav a { display: grid; place-items: center; min-height: 2.5rem; padding: 0 1rem; border-radius: .65rem; color: var(--himmea); text-decoration: none; }
+nav a:hover { color: var(--muste); }
+nav a[aria-current] { background: var(--korostus); color: var(--korostusTeksti); font-weight: 600; }
+@media (max-width: 40rem) { header { flex-wrap: wrap; } nav { order: 3; width: 100%; } nav a { flex: 1; } }
+
 main { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 60rem) {
   main { grid-template-columns: 23.5rem minmax(0, 1fr); grid-template-rows: auto 1fr; }
   #lomake { grid-column: 1; grid-row: 1 / span 2; }
-  .paneeli, #tulokset { grid-column: 2; }
+  .paneeli, .kortti { grid-column: 2; }
 }
 
 /* Tulospaneeli */
 .paneeli { background: var(--h-tausta); color: var(--h-muste); border-radius: 1.5rem; padding: clamp(1.25rem, 3vw, 2.25rem); }
 h1 { font-size: clamp(1.75rem, 3.6vw, 2.875rem); line-height: 1.12; font-weight: 600; letter-spacing: -.03em; margin: 0; max-width: 22ch; text-wrap: balance; }
-#selite { margin: .75rem 0 0; color: var(--h-himmea); font-size: 1.0625rem; max-width: 60ch; }
+#selite, .selite { margin: .75rem 0 0; color: var(--h-himmea); font-size: 1.0625rem; max-width: 60ch; }
 #huomio { margin: 1rem 0 0; padding: .75rem 1rem; background: var(--h-kaista); border-radius: .75rem; max-width: 62ch; }
 #virhe { margin: 1.25rem 0 0; }
-#yhteenveto { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1rem 1.5rem; margin: 1.75rem 0 0; }
-#yhteenveto:empty { display: none; }
-#yhteenveto dt { color: var(--h-himmea); font-size: .875rem; }
-#yhteenveto dd { margin: .1rem 0 0; font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
-#yhteenveto small { font-size: .875rem; font-weight: 400; letter-spacing: 0; color: var(--h-himmea); }
-@media (max-width: 40rem) { #yhteenveto { grid-template-columns: 1fr 1fr; justify-content: stretch; } }
+.lasku { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem 1.1rem; margin: 1.75rem 0 0; }
+.lasku:empty { display: none; }
+.lasku div { min-width: 0; }
+.lasku i { font-style: normal; font-size: 1.5rem; line-height: 1.3; color: var(--h-himmea); margin-top: 1.4rem; }
+.lasku dt { color: var(--h-himmea); font-size: .875rem; }
+.lasku dt .merkki { margin-right: .35em; }
+.lasku dd { margin: .1rem 0 0; font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lasku small { display: block; font-size: .875rem; font-weight: 400; letter-spacing: 0; color: var(--h-himmea); }
+#lisatiedot { margin: 1.1rem 0 0; color: var(--h-himmea); font-variant-numeric: tabular-nums; }
+#lisatiedot b { color: var(--h-muste); font-weight: 600; }
+@media (max-width: 40rem) {
+  .lasku { flex-direction: column; gap: .5rem; }
+  .lasku i { display: none; }
+  .lasku div { display: grid; grid-template-columns: 1fr auto; width: 100%; column-gap: 1rem; align-items: baseline; }
+  .lasku dd { font-size: 1.25rem; text-align: right; }
+  .lasku .yht { border-top: 1px solid var(--h-himmea); padding-top: .5rem; }
+}
 
-#kaavio { position: relative; margin: 2.75rem 0 0; }
-#kaavio svg { display: block; width: 100%; height: auto; touch-action: pan-y; border-radius: 4px; }
-#kaavio svg:focus-visible { outline: 3px solid var(--kohdistus); outline-offset: 6px; }
-#kaavio text { fill: var(--h-himmea); font-size: 12.5px; font-family: inherit; }
-#kaavio text.jakso { fill: var(--h-jakso); font-weight: 600; font-size: 13.5px; }
-#vihje {
+/* Vuosivertailu */
+.vertailu { margin: 1.75rem 0 0; display: grid; gap: 1rem; }
+.vertailu .rivi { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .35rem; font-variant-numeric: tabular-nums; }
+.vertailu .rivi b { font-weight: 600; white-space: nowrap; }
+.vertailu .jana { display: flex; gap: 2px; height: 2.25rem; }
+.vertailu .jana i { border-radius: .4rem; min-width: 2px; }
+h3 { font-size: 1.0625rem; font-weight: 600; margin: 2.25rem 0 0; }
+.selitteet { color: var(--h-himmea); font-size: .875rem; margin: .4rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
+
+.kaavio { position: relative; margin: 2.75rem 0 0; }
+.kaavio svg { display: block; width: 100%; height: auto; touch-action: pan-y; border-radius: 4px; }
+.kaavio svg:focus-visible { outline: 3px solid var(--kohdistus); outline-offset: 6px; }
+.kaavio text { fill: var(--h-himmea); font-size: 12.5px; font-family: inherit; }
+.kaavio text.jakso { fill: var(--h-jakso); font-weight: 600; font-size: 13.5px; }
+.vihje {
   position: absolute; pointer-events: none; background: var(--h-muste); color: var(--h-tausta); padding: .35rem .7rem;
   border-radius: .5rem; font-size: .875rem; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums;
 }
-#kuvateksti { color: var(--h-himmea); font-size: .875rem; margin: .5rem 0 0; }
+.kuvateksti { color: var(--h-himmea); font-size: .875rem; margin: .5rem 0 0; }
 .merkki { display: inline-block; width: .7em; height: .7em; border-radius: 3px; margin-right: .4em; }
 
 /* Asetukset */
-#lomake, #tulokset { background: var(--pinta); border-radius: 1.5rem; padding: 1.5rem; }
+#lomake, .kortti { background: var(--pinta); border-radius: 1.5rem; padding: 1.5rem; }
 h2 { font-size: 1.125rem; font-weight: 600; line-height: 1.3; margin: 0 0 1rem; }
 .kentta { margin: 0 0 1.5rem; }
 label, legend { display: block; font-size: .9375rem; font-weight: 500; margin-bottom: .4rem; padding: 0; }
@@ -130,7 +158,7 @@ summary { cursor: pointer; font-weight: 500; list-style: none; display: flex; ju
 summary::-webkit-details-marker { display: none; }
 summary::after { content: ""; flex: none; width: .5rem; height: .5rem; border: solid var(--himmea); border-width: 0 2px 2px 0; rotate: 45deg; translate: -.2rem -.2rem; }
 details[open] > summary::after { rotate: 225deg; translate: -.2rem .1rem; }
-summary b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+summary b { margin-left: auto; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
 #lisat { border-top: 1px solid var(--viiva); padding-top: 1.1rem; }
 .ruudukko { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem .75rem; margin-top: 1rem; }
 .ruudukko label { font-size: .875rem; }
@@ -160,21 +188,40 @@ footer a { color: inherit; }
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#DCEBE5"/><path d="M7 8h4v16H7zM21 11h4v13h-4z" fill="#AFC6C0"/><path d="M14 18h4v6h-4z" fill="#4F9C83"/></svg>
     Latauslaskin
   </span>
+  <nav aria-label="Näkymät">
+    <a href="#lataus">Lataus</a>
+    <a href="#vuosi">Vuosivertailu</a>
+  </nav>
   <span id="hintaNyt"></span>
 </header>
 
 <main>
-  <section class="paneeli">
+  <section class="paneeli" data-nakyma="lataus">
     <h1 id="vastaus" aria-live="polite">Haetaan hintoja…</h1>
     <p id="selite"></p>
     <p id="huomio" hidden></p>
     <p id="virhe" hidden><button type="button" id="uudelleen">Hae hinnat uudelleen</button></p>
-    <dl id="yhteenveto"></dl>
-    <div id="kaavio" hidden></div>
-    <p id="kuvateksti" hidden></p>
+    <dl id="yhteenveto" class="lasku"></dl>
+    <p id="lisatiedot"></p>
+    <div id="kaavio" class="kaavio" hidden></div>
+    <p class="selitteet" id="selitteet"></p>
+    <p id="kuvateksti" class="kuvateksti" hidden></p>
+  </section>
+
+  <section class="paneeli" data-nakyma="vuosi" hidden>
+    <h1 id="vVastaus" aria-live="polite">Lasketaan vuosikulut…</h1>
+    <p id="vSelite" class="selite"></p>
+    <div class="vertailu" id="vVertailu"></div>
+    <div id="vKuukaudet" hidden>
+      <h3>Pörssisähkön keskihinta <span id="vJakso"></span>, snt/kWh</h3>
+      <p class="selitteet"><span><span class="merkki" style="background:var(--h-lataus)"></span>Yö klo 22–7</span><span><span class="merkki" style="background:var(--h-muste);height:.2em;vertical-align:.25em"></span>Koko vuorokausi</span></p>
+      <div id="vKaavio" class="kaavio" style="margin-top:2.25rem"></div>
+    </div>
+    <p id="vKuvateksti" class="kuvateksti"></p>
   </section>
 
   <form id="lomake" onsubmit="return false">
+    <div data-nakyma="lataus">
     <div class="kentta">
       <div class="lukemat">
         <label for="nyt">Akku nyt <output id="nytArvo"></output></label>
@@ -217,8 +264,49 @@ footer a { color: inherit; }
       </div>
       <p class="ohje" id="tapaOhje"></p>
     </fieldset>
+    </div>
+
+    <div data-nakyma="vuosi" hidden>
+      <div class="kentta">
+        <label for="ajot">Ajoa vuodessa</label>
+        <div class="yksikko"><input type="number" id="ajot" min="0" max="200000" step="any" value="14000" inputmode="numeric"><span>km</span></div>
+      </div>
+      <h2>Sähköauto</h2>
+      <div class="kentta">
+        <label for="kulutus">Kulutus, kWh/100 km</label>
+        <div class="yksikko"><input type="number" id="kulutus" min="1" max="100" step="any" value="19" inputmode="decimal"><span>kWh</span></div>
+        <p class="ohje">Käytä auton mittarin lukemaa. Lataushäviö lisätään laskennassa.</p>
+      </div>
+      <fieldset>
+        <legend>Pörssisähkön hinta</legend>
+        <div class="palkki">
+          <label><input type="radio" name="sahkohinta" value="toteutunut" checked><span>Toteutunut yöhinta</span></label>
+          <label><input type="radio" name="sahkohinta" value="oma"><span>Oma hinta</span></label>
+        </div>
+        <div id="omaKentta" class="yksikko" style="margin-top:.5rem" hidden>
+          <input type="number" id="omaHinta" aria-label="Oma pörssisähkön hinta, snt/kWh, sisältää arvonlisäveron" step="any" value="7" inputmode="decimal"><span>snt/kWh</span>
+        </div>
+      </fieldset>
+      <h2>Polttomoottoriauto</h2>
+      <fieldset>
+        <legend>Polttoaine</legend>
+        <div class="palkki">
+          <label><input type="radio" name="polttoaine" value="bensiini" checked><span>Bensiini</span></label>
+          <label><input type="radio" name="polttoaine" value="diesel"><span>Diesel</span></label>
+        </div>
+      </fieldset>
+      <div class="ruudukko kentta" data-polttoaine="bensiini">
+        <div><label for="bensiiniKulutus">Kulutus, l/100 km</label><div class="yksikko"><input type="number" id="bensiiniKulutus" min="0" max="50" step="any" value="7" inputmode="decimal"><span>l</span></div></div>
+        <div><label for="bensiiniHinta">Hinta, €/l</label><div class="yksikko"><input type="number" id="bensiiniHinta" min="0" max="10" step="any" value="1.93" inputmode="decimal"><span>€</span></div></div>
+      </div>
+      <div class="ruudukko kentta" data-polttoaine="diesel" hidden>
+        <div><label for="dieselKulutus">Kulutus, l/100 km</label><div class="yksikko"><input type="number" id="dieselKulutus" min="0" max="50" step="any" value="5.5" inputmode="decimal"><span>l</span></div></div>
+        <div><label for="dieselHinta">Hinta, €/l</label><div class="yksikko"><input type="number" id="dieselHinta" min="0" max="10" step="any" value="2.30" inputmode="decimal"><span>€</span></div></div>
+      </div>
+    </div>
+
     <details id="lisat">
-      <summary>Muut maksut <b id="maksutYht"></b></summary>
+      <summary>Siirto, verot ja marginaali <b id="maksutYht"></b></summary>
       <div class="ruudukko">
         <div><label for="siirtoPaiva">Siirto klo 7–22</label><div class="yksikko"><input type="number" id="siirtoPaiva" min="0" step="any" value="3.30" inputmode="decimal"><span>snt</span></div></div>
         <div><label for="siirtoYo">Siirto klo 22–7</label><div class="yksikko"><input type="number" id="siirtoYo" min="0" step="any" value="3.30" inputmode="decimal"><span>snt</span></div></div>
@@ -232,7 +320,15 @@ footer a { color: inherit; }
     </details>
   </form>
 
-  <section id="tulokset" hidden>
+  <section id="vTaulukko" class="kortti" data-nakyma="vuosi" hidden>
+    <h2>Kuukausittain</h2>
+    <table>
+      <thead><tr><th scope="col">Kuukausi</th><th scope="col">Yö, snt</th><th scope="col">Vrk, snt</th><th scope="col">Lataus, €</th></tr></thead>
+      <tbody id="vRivit"></tbody>
+    </table>
+  </section>
+
+  <section id="tulokset" class="kortti" data-nakyma="lataus" hidden>
     <h2>Latausjaksot</h2>
     <table>
       <thead><tr><th scope="col">Aika</th><th scope="col">Energia</th><th scope="col">Keskihinta</th><th scope="col">Hinta</th></tr></thead>
@@ -241,7 +337,7 @@ footer a { color: inherit; }
     <details class="tunnit">
       <summary>Kaikki tuntihinnat</summary>
       <table>
-        <thead><tr><th scope="col">Tunti</th><th scope="col">Hinta</th></tr></thead>
+        <thead><tr><th scope="col">Tunti</th><th scope="col">Energia</th><th scope="col">Yhteensä</th></tr></thead>
         <tbody id="tuntitaulu"></tbody>
       </table>
     </details>
@@ -249,7 +345,7 @@ footer a { color: inherit; }
 </main>
 
 <footer>
-  Hinnat: <a href="https://porssisahko.net">porssisahko.net</a>, varalla <a href="https://spot-hinta.fi">spot-hinta.fi</a>. Hinnat sisältävät arvonlisäveron. Asetukset tallentuvat vain tähän selaimeen.
+  Hinnat: <a href="https://porssisahko.net">porssisahko.net</a>, varalla <a href="https://spot-hinta.fi">spot-hinta.fi</a>. Toteutuneet kuukausihinnat: <a href="https://sahkotin.fi">sahkotin.fi</a>. Hinnat sisältävät arvonlisäveron. Asetukset tallentuvat vain tähän selaimeen.
 </footer>
 </div>
 
@@ -295,7 +391,7 @@ function ryhmittele(ajat) {
   for (const a of ajat) m.has(a.tunti) ? m.get(a.tunti).push(a) : m.set(a.tunti, [a]);
   return [...m.values()].map(osat => {
     const kesto = summa(osat, o => o.loppu - o.alku);
-    return { osat, alku: osat[0].alku, loppu: osat.at(-1).loppu, hinta: summa(osat, o => o.hinta * (o.loppu - o.alku)) / kesto };
+    return { osat, alku: osat[0].alku, loppu: osat.at(-1).loppu, hinta: summa(osat, o => o.hinta * (o.loppu - o.alku)) / kesto, spot: summa(osat, o => o.spot * (o.loppu - o.alku)) / kesto };
   });
 }
 
@@ -358,6 +454,14 @@ function jaksoiksi(ajat) {
   return jaksot.map(j => ({ ...j, kwh: summa(j.osat, o => o.kwh), eur: maksu(j.osat) }));
 }
 
+// Vuosikulut: kuukaudet = [{kk, yo}], ajot jaetaan tasan kuukausille. Yösiirto, koska lataus on klo 22–7.
+function vuosikulut({ km, kulutus, hyoty, yohinnat, kiinteat, litrat, litrahinta }) {
+  const kwh = km / 100 * kulutus / hyoty, osuus = kwh / yohinnat.length;
+  const energia = summa(yohinnat, h => h * osuus) / 100, maksut = kwh * kiinteat / 100;
+  return { kwh, energia, maksut, sahko: energia + maksut, poltto: km / 100 * litrat * litrahinta,
+    kuukausittain: yohinnat.map(h => osuus * (h + kiinteat) / 100) };
+}
+
 /* ---------- Ajan ja lukujen esitys, aina Suomen ajassa ---------- */
 const VYOHYKE = "Europe/Helsinki";
 const osaMuoto = new Intl.DateTimeFormat("fi-FI", { timeZone: VYOHYKE, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23", weekday: "short" });
@@ -387,8 +491,9 @@ const luettele = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " 
 
 /* ---------- Sivu ---------- */
 const $ = id => document.getElementById(id);
-const KENTAT = ["nyt", "tavoite", "akku", "muuTeho", "siirtoPaiva", "siirtoYo", "sahkovero", "huoltovarmuus", "marginaali", "havio"];
-const VALINNAT = ["tapa", "teho"], MUISTI = "latauslaskin-2";
+const KENTAT = ["nyt", "tavoite", "akku", "muuTeho", "siirtoPaiva", "siirtoYo", "sahkovero", "huoltovarmuus", "marginaali", "havio",
+  "ajot", "kulutus", "omaHinta", "bensiiniKulutus", "bensiiniHinta", "dieselKulutus", "dieselHinta"];
+const VALINNAT = ["tapa", "teho", "sahkohinta", "polttoaine"], MUISTI = "latauslaskin-2";
 let hinnat = [], takarajaKello = null, piirros = null;   // takarajaKello: null = ei takarajaa, muuten kellonaika 0–23
 
 const muisti = {
@@ -454,6 +559,7 @@ function paivita() {
   const maksut = numero("sahkovero", 0, 0, 100) + numero("huoltovarmuus", 0, 0, 100) + numero("marginaali", 0, 0, 100);
   const siirrot = [numero("siirtoPaiva", 0, 0, 100), numero("siirtoYo", 0, 0, 100)];
   $("maksutYht").textContent = [...new Set(siirrot.map(v => luku(maksut + v, 2)))].join(" / ") + " snt/kWh";
+  paivitaVuosi(maksut + siirrot[1]);
   if (!hinnat.length) return;
 
   const nyt = Date.now(), hintojenLoppu = hinnat.at(-1).loppu;
@@ -504,18 +610,20 @@ function paivita() {
     }
   }
 
-  const viimeinen = [...suunnitelma].reverse().find(a => a.kwh > EPS);
-  const rivit = !viimeinen ? [] : [
-    ["Hinta", luku(eur, 2), "€"],
-    ["Keskihinta", luku(eur / saatu * 100, 2), "snt/kWh"],
-    ["Energia verkosta", luku(saatu, 1), "kWh"],
-    ["Valmis noin", kello(viimeinen.valmis, true), paivanNimi(viimeinen.valmis, nyt)]
-  ];
-  $("yhteenveto").replaceChildren(...rivit.map(([k, v, y]) => {
-    const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
-    const yks = document.createElement("small");
-    dt.textContent = k; dd.textContent = v + " "; yks.textContent = y; dd.append(yks); d.append(dt, dd); return d;
-  }));
+  const viimeinen = suunnitelma.findLast(a => a.kwh > EPS);
+  if (viimeinen) {
+    // Kiinteät maksut erotuksena, jotta näkyvät luvut täsmäävät sentilleen
+    const sentit = x => Math.round(x * 100) / 100;
+    const energiaEur = sentit(summa(suunnitelma, a => a.kwh * a.spot) / 100), kaikkiaan = sentit(eur);
+    const keski = summa(suunnitelma, a => a.kwh * a.spot) / saatu;
+    $("yhteenveto").replaceChildren(...laskurivi([
+      ["Energia", energiaEur, keski, "--h-lataus"],
+      ["Siirto, verot ja marginaali", kaikkiaan - energiaEur, eur / saatu * 100 - keski, "--h-lataus2"],
+      ["Yhteensä", kaikkiaan, eur / saatu * 100]
+    ]));
+    $("lisatiedot").innerHTML = `Verkosta <b>${luku(saatu, 1)} kWh</b>, valmis noin <b>${paivanNimi(viimeinen.valmis, nyt)} klo ${kello(viimeinen.valmis, true)}</b>.`;
+  }
+  $("yhteenveto").hidden = $("lisatiedot").hidden = !viimeinen;
   const rivi = (otsikko, solut, valittu) => {
     const tr = document.createElement("tr"), th = document.createElement("th");
     th.scope = "row"; th.textContent = otsikko; tr.append(th);
@@ -528,20 +636,144 @@ function paivita() {
   const valitutTunnit = new Set(suunnitelma.map(a => a.tunti));
   const tunnit = ryhmittele(kaikki);
   $("tuntitaulu").replaceChildren(...tunnit.map(t => rivi(`${paivanNimi(t.alku, nyt)} ${vali(t.alku, t.loppu)}`,
-    [`${luku(t.hinta, 2)} snt/kWh`], valitutTunnit.has(t.osat[0].tunti))));
-  $("tulokset").hidden = !jaksot.length;
+    [`${luku(t.spot, 2)} snt`, `${luku(t.hinta, 2)} snt`], valitutTunnit.has(t.osat[0].tunti))));
+  eiJaksoja = !jaksot.length;
+  naytaNakyma();
 
   piirros = { pylvaat: tapa() === "tunnit" ? tunnit : kaikki, jaksot, takaraja, nyt };
   $("kaavio").hidden = $("kuvateksti").hidden = false;
   piirra();
-  const sisalto = maksut + siirrot[0] + siirrot[1] > 0 ? "Hinnoissa ovat mukana pörssisähkö ja muut maksut." : "Hinnoissa on vain pörssisähkö.";
-  const huominen = osat(hintojenLoppu - 2 * TUNTI).paiva === osat(nyt).paiva ? " Huomisen hinnat julkaistaan yleensä iltapäivällä klo 14 jälkeen." : "";
-  $("kuvateksti").innerHTML = '<span class="merkki" style="background:var(--h-lataus)"></span>Latausaika. ';
-  $("kuvateksti").append(sisalto + huominen);
+  const kiinteita = maksut + siirrot[0] + siirrot[1] > 0;
+  const chip = (v, t) => `<span><span class="merkki" style="background:var(${v})"></span>${t}</span>`;
+  $("selitteet").innerHTML = chip("--h-lataus", "Energia") + (kiinteita ? chip("--h-lataus2", "Siirto, verot ja marginaali") : "") + chip("--h-pylvas", "Muut tunnit");
+  // Pörssin vuorokausi vaihtuu Keski-Euroopan ajassa eli Suomessa klo 1
+  const vainTama = osat(hintojenLoppu - 2 * TUNTI).paiva === osat(nyt).paiva;
+  $("kuvateksti").textContent = vainTama
+    ? `Hinnat on julkaistu klo ${osat(hintojenLoppu).h} asti, koska pörssin vuorokausi kulkee Keski-Euroopan ajassa. Seuraavan päivän hinnat tulevat yleensä klo 14 jälkeen.` : "";
+}
+
+function laskurivi(osat) {
+  return osat.flatMap(([nimi, e, snt, vari], i) => {
+    const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"), y = document.createElement("small");
+    if (vari) { const m = document.createElement("span"); m.className = "merkki"; m.style.background = `var(${vari})`; dt.append(m); }
+    else d.className = "yht";
+    dt.append(nimi); y.textContent = `${luku(snt, 2)} snt/kWh`; dd.append(`${luku(e, 2)} €`, y); d.append(dt, dd);
+    if (!i) return [d];
+    const merkki = document.createElement("i");
+    merkki.textContent = vari ? "+" : "="; merkki.ariaHidden = "true";
+    return [merkki, d];
+  });
+}
+
+/* ---------- Näkymät ---------- */
+let eiJaksoja = true;
+const nakyma = () => location.hash === "#vuosi" ? "vuosi" : "lataus";
+function naytaNakyma() {
+  for (const e of document.querySelectorAll("[data-nakyma]")) e.hidden = e.dataset.nakyma !== nakyma();
+  if (eiJaksoja) $("tulokset").hidden = true;
+  if (!kuukaudet.length) $("vTaulukko").hidden = true;
+  for (const a of document.querySelectorAll("nav a"))
+    a.hash === "#" + nakyma() ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+}
+
+/* ---------- Vuosivertailu ---------- */
+let kuukaudet = muisti.lue("latauslaskin-kuukaudet") || [], kkVirhe = false;
+const KK = ["tammi", "helmi", "maalis", "huhti", "touko", "kesä", "heinä", "elo", "syys", "loka", "marras", "joulu"];
+const kkNimi = kk => `${KK[+kk.slice(5) - 1]}kuu ${kk.slice(0, 4)}`;
+const eurot = x => x.toLocaleString("fi-FI", { maximumFractionDigits: 0 }) + " €";
+
+function paivitaVuosi(kiinteat) {
+  const pa = valinta("polttoaine"), oma = valinta("sahkohinta") === "oma";
+  for (const e of document.querySelectorAll("[data-polttoaine]")) e.hidden = e.dataset.polttoaine !== pa;
+  $("omaKentta").hidden = !oma;
+  $("vKuukaudet").hidden = !kuukaudet.length;
+  if (!oma && !kuukaudet.length) {
+    $("vVastaus").textContent = kkVirhe ? "Toteutuneita hintoja ei saatu haettua" : "Haetaan toteutuneita hintoja…";
+    $("vSelite").textContent = kkVirhe ? "Valitse Oma hinta, niin voit laskea vuosikulut heti." : "";
+    $("vVertailu").replaceChildren();
+    $("vKuvateksti").textContent = "";
+    return;
+  }
+  const km = numero("ajot", 14000, 0, 200000);
+  const omaHinta = numero("omaHinta", 7, -50, 300);
+  const t = vuosikulut({
+    km, kulutus: numero("kulutus", 19, 1, 100), hyoty: 1 - numero("havio", 10, 0, 50) / 100, kiinteat,
+    yohinnat: oma ? Array(12).fill(omaHinta) : kuukaudet.map(k => k.yo),
+    litrat: numero(pa + "Kulutus", 7, 0, 50), litrahinta: numero(pa + "Hinta", 2, 0, 10)
+  });
+  const ero = t.poltto - t.sahko, auto = pa === "diesel" ? "Dieselauto" : "Bensiiniauto";
+  $("vVastaus").textContent = Math.abs(ero) < .5 ? "Kulut ovat yhtä suuret"
+    : ero > 0 ? `Sähköautolla säästät ${eurot(ero)} vuodessa` : `${auto} on ${eurot(-ero)} halvempi vuodessa`;
+  $("vSelite").textContent = `${luku(km, 0)} km vuodessa. Lataukseen kuluu ${luku(t.kwh, 0)} kWh verkosta.`;
+
+  const isoin = Math.max(t.sahko, t.poltto, 1), sata = x => km ? `${luku(x / km * 100, 2)} € / 100 km` : "";
+  const palkki = (nimi, e, osat) => `<div><div class="rivi"><span>${nimi}</span><b>${eurot(e)}</b></div>
+    <div class="jana" aria-hidden="true">${osat.map(([v, x]) => `<i style="width:${Math.max(0, x) / isoin * 100}%;background:var(${v})"></i>`).join("")}</div>
+    <p class="selitteet">${osat.filter(o => o[2]).map(([v, x, n]) => `<span><span class="merkki" style="background:var(${v})"></span>${n} ${eurot(x)}</span>`).join("")}<span>${sata(e)}</span></p></div>`;
+  $("vVertailu").innerHTML =
+    palkki("Sähköauto", t.sahko, [["--h-lataus", t.energia, "Energia"], ["--h-lataus2", t.maksut, "Siirto, verot ja marginaali"]]) +
+    palkki(auto, t.poltto, [["--polttoaine", t.poltto, ""]]);
+
+  if (kuukaudet.length) {
+    const ka = summa(kuukaudet, k => k.yo) / kuukaudet.length;
+    $("vRivit").replaceChildren(...kuukaudet.map((k, i) => {
+      const tr = document.createElement("tr"), th = document.createElement("th");
+      th.scope = "row"; th.textContent = kkNimi(k.kk); tr.append(th);
+      for (const x of [luku(k.yo, 2), luku(k.vrk, 2), luku(t.kuukausittain[i], 2)]) { const td = document.createElement("td"); td.textContent = x; tr.append(td); }
+      return tr;
+    }));
+    $("vKuvateksti").textContent = `Yöhintojen keskiarvo on ${luku(ka, 2)} snt/kWh. ` + (oma ? `Laskelmassa käytetään omaa hintaasi ${luku(omaHinta, 2)} snt/kWh.` : "Laskelma olettaa, että ajat joka kuukausi yhtä paljon ja lataat kotona öisin.");
+    const lyh = k => `${+k.kk.slice(5)}/${k.kk.slice(0, 4)}`;
+    $("vJakso").textContent = `${lyh(kuukaudet[0])}–${lyh(kuukaudet.at(-1))}`;
+    piirraKuukaudet();
+  } else $("vKuvateksti").textContent = "";
+}
+
+function piirraKuukaudet() {
+  const kotelo = $("vKaavio");
+  if (!kuukaudet.length || !kotelo.clientWidth) return;
+  const L = Math.max(280, kotelo.clientWidth), K = 230, vas = 26, ylos = 20, H = K - ylos - 40, W = L - vas;
+  const max = Math.max(1, ...kuukaudet.flatMap(k => [k.yo, k.vrk])), min = Math.min(0, ...kuukaudet.map(k => k.yo));
+  const askel = [1, 2, 5, 10, 20, 50].find(a => (max - min) / a <= 4) || 100;
+  const yla = Math.ceil(max / askel) * askel, ala = Math.floor(min / askel) * askel;
+  const y = v => ylos + (yla - v) / (yla - ala) * H, lev = W / kuukaudet.length, rako = lev > 40 ? 10 : 4;
+  let s = "";
+  for (let v = ala; v <= yla; v += askel) s += `<line x1="${vas}" x2="${L}" y1="${y(v)}" y2="${y(v)}" stroke="var(${v ? "--h-viiva" : "--h-himmea"})"/><text x="${vas - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  kuukaudet.forEach((k, i) => {
+    const a = vas + i * lev + rako / 2, l = lev - rako, y1 = Math.min(y(k.yo), y(0)), h = Math.max(1.5, Math.abs(y(k.yo) - y(0))), m = +k.kk.slice(5);
+    s += `<rect x="${a}" y="${y1}" width="${l}" height="${h}" rx="${Math.min(4, h / 2)}" fill="var(--h-lataus)"/>
+      <line x1="${a - 1}" x2="${a + l + 1}" y1="${y(k.vrk)}" y2="${y(k.vrk)}" stroke="var(--h-muste)" stroke-width="2"/>`;
+    if (lev > 30) s += `<text class="jakso" x="${a + l / 2}" y="${K - 4}" text-anchor="middle">${luku(k.yo, 1)}</text>`;
+    s += `<text x="${a + l / 2}" y="${ylos + H + 18}" text-anchor="middle">${lev > 48 ? KK[m - 1] : m}</text>`;
+  });
+  kotelo.innerHTML = `<svg viewBox="0 0 ${L} ${K}" role="img" aria-label="Pörssisähkön yöhinnat kuukausittain. Samat luvut ovat alla olevassa taulukossa.">${s}</svg><div class="vihje" hidden></div>`;
+  const svg = kotelo.firstChild, vihje = kotelo.lastChild;
+  const nayta = e => {
+    const i = Math.min(kuukaudet.length - 1, Math.max(0, Math.floor((e.clientX - svg.getBoundingClientRect().left - vas) / lev))), k = kuukaudet[i];
+    vihje.textContent = `${kkNimi(k.kk)}: yö ${luku(k.yo, 2)}, vuorokausi ${luku(k.vrk, 2)} snt/kWh`;
+    vihje.hidden = false;
+    vihje.style.left = Math.min(L - vihje.offsetWidth, Math.max(0, vas + (i + .5) * lev - vihje.offsetWidth / 2)) + "px";
+    vihje.style.top = -vihje.offsetHeight + 4 + "px";
+  };
+  svg.addEventListener("pointermove", nayta);
+  svg.addEventListener("pointerdown", nayta);
+  svg.addEventListener("pointerleave", () => { vihje.hidden = true; });
+}
+
+async function haeKuukaudet() {
+  try {
+    const v = await fetch("/api/kuukaudet", { signal: AbortSignal.timeout(20000) });
+    if (!v.ok) throw new Error("HTTP " + v.status);
+    const { kuukaudet: k } = await v.json();
+    if (!Array.isArray(k) || k.length !== 12 || !k.every(x => /^\d{4}-\d\d$/.test(x.kk) && Number.isFinite(x.yo) && Number.isFinite(x.vrk))) throw new Error("odottamaton vastaus");
+    kuukaudet = k; kkVirhe = false;
+    muisti.kirjoita("latauslaskin-kuukaudet", k);
+  } catch (e) { console.warn("Kuukausihintojen haku epäonnistui:", e.message); kkVirhe = true; }
+  naytaNakyma(); paivita();
 }
 
 function piirra() {
-  if (!piirros) return;
+  if (!piirros || !$("kaavio").clientWidth) return;
   const { pylvaat, jaksot, takaraja, nyt } = piirros, kotelo = $("kaavio");
   const L = Math.max(300, kotelo.clientWidth), K = L < 600 ? 260 : 320;
   const vas = 34, ylos = 30, alas = 44, W = L - vas, H = K - ylos - alas;
@@ -572,6 +804,12 @@ function piirra() {
       ? `M${a + rako / 2} ${y1 + h}v${pyor - h}q0 ${-pyor} ${pyor} ${-pyor}h${l - 2 * pyor}q${pyor} 0 ${pyor} ${pyor}v${h - pyor}z`
       : `M${a + rako / 2} ${y1}v${h - pyor}q0 ${pyor} ${pyor} ${pyor}h${l - 2 * pyor}q${pyor} 0 ${pyor} ${-pyor}v${pyor - h}z`;
     s += `<path d="${muoto}" fill="var(${lataus(p.alku) ? "--h-lataus" : "--h-pylvas"})"${p.alku >= takaraja ? ' opacity=".4"' : ""}/>`;
+    const kiintea = Math.min(p.hinta - p.spot, p.hinta);
+    if (kiintea > .005) {
+      const kk = y(0) - y(kiintea), koko = p.spot <= 0;
+      s += koko ? `<path d="${muoto}" fill="var(${lataus(p.alku) ? "--h-lataus2" : "--h-pylvas2"})"/>`
+        : `<rect x="${a + rako / 2}" y="${y(0) - kk}" width="${l}" height="${kk}" fill="var(${lataus(p.alku) ? "--h-lataus2" : "--h-pylvas2"})"${p.alku >= takaraja ? ' opacity=".4"' : ""}/>`;
+    }
   }
 
   const tunteja = (t1 - t0) / TUNTI, vali_h = [1, 2, 3, 4, 6, 12].find(v => tunteja / v * 26 < W) || 12;
@@ -588,14 +826,14 @@ function piirra() {
   if (viimePaiva < 0 || viimePaiva - vas > 60) s += `<text x="${vas}" y="${K - 6}">${paivanNimi(t0, nyt)}</text>`;
   s += `<rect id="kohta" width="0" y="${ylos}" height="${H}" fill="none" stroke="var(--h-muste)" stroke-width="1.5"/>`;
 
-  kotelo.innerHTML = `<svg viewBox="0 0 ${L} ${K}" tabindex="0" role="img" aria-label="Sähkön hinta tunneittain. Latausajat on korostettu. Selaa hintoja nuolinäppäimillä, samat tiedot ovat taulukossa.">${s}</svg><div id="vihje" role="status" hidden></div>`;
+  kotelo.innerHTML = `<svg viewBox="0 0 ${L} ${K}" tabindex="0" role="img" aria-label="Sähkön hinta tunneittain. Latausajat on korostettu. Selaa hintoja nuolinäppäimillä, samat tiedot ovat taulukossa.">${s}</svg><div id="vihje" class="vihje" role="status" hidden></div>`;
   const svg = kotelo.firstChild, vihje = $("vihje"), kohta = svg.querySelector("#kohta");
   let i = -1;
   const nayta = n => {
     i = Math.min(pylvaat.length - 1, Math.max(0, n));
     const p = pylvaat[i], a = x(p.alku), b = x(p.loppu);
     kohta.setAttribute("x", a); kohta.setAttribute("width", b - a);
-    vihje.textContent = `${paivanNimi(p.alku, nyt)} klo ${vali(p.alku, p.loppu)}: ${luku(p.hinta, 2)} snt/kWh`;
+    vihje.textContent = `${paivanNimi(p.alku, nyt)} klo ${vali(p.alku, p.loppu)}: ${luku(p.hinta, 2)} snt/kWh${p.hinta - p.spot > .005 ? `, josta energia ${luku(p.spot, 2)}` : ""}`;
     vihje.hidden = false;
     vihje.style.left = Math.min(L - vihje.offsetWidth, Math.max(0, (a + b) / 2 - vihje.offsetWidth / 2)) + "px";
     vihje.style.top = -vihje.offsetHeight - 2 + "px";
@@ -623,7 +861,10 @@ function naytaVirhe() {
   $("selite").textContent = "Hintapalvelut eivät vastanneet. Tarkista verkkoyhteys ja yritä hetken päästä uudelleen.";
   $("hintaNyt").textContent = "";
   $("virhe").hidden = false;
-  $("huomio").hidden = $("kaavio").hidden = $("kuvateksti").hidden = $("tulokset").hidden = true;
+  $("huomio").hidden = $("kaavio").hidden = $("kuvateksti").hidden = $("yhteenveto").hidden = $("lisatiedot").hidden = true;
+  $("selitteet").textContent = "";
+  eiJaksoja = true;
+  naytaNakyma();
 }
 
 // /hinnat ja /hinnat-vara ohjataan hintapalveluihin tiedostossa vercel.json
@@ -645,12 +886,15 @@ async function haeHinnat() {
 }
 
 palauta();
+naytaNakyma();
 paivita();
 $("lomake").addEventListener("input", e => {
   // Nykyinen varaus ei voi ylittää tavoitetta: siirretty kahva pysähtyy toiseen
   if (e.target.id === "nyt" && +$("nyt").value > +$("tavoite").value) $("nyt").value = $("tavoite").value;
   if (e.target.id === "tavoite" && +$("tavoite").value < +$("nyt").value) $("tavoite").value = $("nyt").value;
   if (e.target.id === "takaraja") takarajaKello = e.target.value === "kaikki" ? null : osat(+e.target.value).h;
+  if (e.target.name === "sahkohinta" && e.target.value === "oma" && $("omaHinta").value === $("omaHinta").defaultValue && kuukaudet.length)
+    $("omaHinta").value = Math.round(summa(kuukaudet, k => k.yo) / kuukaudet.length * 100) / 100;
   tallenna(); paivita();
 });
 // Akun napautus siirtää lähempää kahvaa
@@ -667,6 +911,9 @@ $("oletukset").addEventListener("click", () => {
 });
 $("uudelleen").addEventListener("click", haeHinnat);
 new ResizeObserver(() => piirra()).observe($("kaavio"));
+new ResizeObserver(() => piirraKuukaudet()).observe($("vKaavio"));
+window.addEventListener("hashchange", () => { naytaNakyma(); paivita(); scrollTo(0, 0); });
+haeKuukaudet();
 haeHinnat();
 setInterval(paivita, 60e3);
 setInterval(haeHinnat, 15 * 60e3);
