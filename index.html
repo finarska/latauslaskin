@@ -29,6 +29,9 @@ body { margin: 0; background: var(--tausta); color: var(--muste); font: 400 1rem
 header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .25rem .25rem 1rem; }
 .nimi { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.0625rem; }
 .nimi svg { width: 1.875rem; height: 1.875rem; }
+.nimi a { color: inherit; text-decoration: none; padding: .5rem 0; }
+.nimi a:hover { text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 26rem) { .nimi { gap: .35rem; font-size: 1rem; } .nimi svg { display: none; } header { gap: .5rem; } #hintaNyt { font-size: .875rem; } }
 #hintaNyt { color: var(--himmea); font-variant-numeric: tabular-nums; }
 
 nav { display: flex; gap: .25rem; background: var(--pinta); padding: .25rem; border-radius: .85rem; }
@@ -188,6 +191,7 @@ footer a { color: inherit; }
 <div class="sivu">
 <header>
   <span class="nimi">
+    <a href="https://eraste.fi/">eraste.fi</a> /
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#17443F"/><path d="M7 8h4v16H7zM21 11h4v13h-4z" fill="#559A8F"/><path d="M14 18h4v6h-4z" fill="#F3D36B"/></svg>
     Latauslaskin
   </span>
